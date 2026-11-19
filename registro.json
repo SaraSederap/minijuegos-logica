@@ -17,7 +17,29 @@
       "carpeta": "semanas/01-variables/",
       "titulo": "Variables: cajas con nombre",
       "fecha": "2026-11-12",
-      "subtemas": ["crear y reasignar", "copia de valores", "razonar hacia atras", "concatenar texto", "orden de las instrucciones", "intercambio con variable temporal"]
+      "subtemas": [
+        "crear y reasignar",
+        "copia de valores",
+        "razonar hacia atras",
+        "concatenar texto",
+        "orden de las instrucciones",
+        "intercambio con variable temporal"
+      ]
+    },
+    {
+      "semana": 2,
+      "concepto": "condicionales",
+      "carpeta": "semanas/02-condicionales/",
+      "titulo": "Condicionales: el programa decide",
+      "fecha": "2026-11-19",
+      "subtemas": [
+        "if / else",
+        "operadores de comparacion",
+        "else if encadenado",
+        "&& y ||",
+        "estructura de llaves",
+        "orden de las comprobaciones"
+      ]
     }
   ]
 }
