@@ -40,6 +40,22 @@
         "estructura de llaves",
         "orden de las comprobaciones"
       ]
+    },
+    {
+      "semana": 3,
+      "concepto": "bucles",
+      "carpeta": "semanas/03-bucles/",
+      "titulo": "Bucles: repetir sin cansarse",
+      "fecha": "2026-11-26",
+      "subtemas": [
+        "for: inicio, condicion y paso",
+        "contar hacia atras",
+        "while",
+        "bucle infinito",
+        "acumular dentro de un bucle",
+        "error de una vuelta de mas",
+        "bucle con condicional dentro"
+      ]
     }
   ]
 }

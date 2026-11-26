@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 3 · Bucles — Minijuegos de lógica</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1f2430; --muted: #5d6475;
+    --accent: #2f6fdf; --accent-ink: #ffffff; --ok: #1d8a4e; --ok-bg: #e5f5ec;
+    --bad: #b4441f; --bad-bg: #fbece6; --hint-bg: #fff6d9; --hint-ink: #6b5200;
+    --code-bg: #1f2430; --code-ink: #e8eaf0; --line: #e2dfd6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171c; --card: #1e2128; --ink: #eceef3; --muted: #a3a9b8;
+      --accent: #6c9cff; --accent-ink: #0f1115; --ok: #5cd08e; --ok-bg: #16301f;
+      --bad: #ff9873; --bad-bg: #3a1f16; --hint-bg: #352c10; --hint-ink: #f3d77a;
+      --code-bg: #0f1115; --code-ink: #e8eaf0; --line: #2e323b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+  a { color: var(--accent); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0 16px; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 { margin: 2px 0 0; font-size: 28px; line-height: 1.2; }
+  .score { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; text-align: right; min-width: 150px; }
+  .score b { font-size: 22px; }
+  .score small { display: block; color: var(--muted); font-size: 13px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .intro p { margin: 0 0 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .chips li { background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; color: var(--muted); }
+  .chips code { color: var(--ink); font-weight: 700; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  .task { color: var(--muted); margin: 0 0 14px; }
+  pre.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 14px 14px 0; margin: 0 0 14px;
+    overflow-x: auto; font: 15px/1.6 ui-monospace, "SF Mono", Consolas, monospace; counter-reset: ln; }
+  pre.code span.l { display: block; padding-left: 14px; white-space: pre; }
+  pre.code span.l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2ch; margin-right: 12px; color: #7d8496; text-align: right; }
+  .blank { background: #3b4254; border-bottom: 2px dashed #9fb5ff; padding: 0 6px; border-radius: 4px; }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 180px; font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+  .primary { background: var(--accent); color: var(--accent-ink); }
+  .ghost { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .feedback { margin-top: 14px; border-radius: 10px; padding: 12px 14px; display: none; }
+  .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .hints { margin-top: 10px; }
+  .hint { background: var(--hint-bg); color: var(--hint-ink); border-radius: 10px; padding: 10px 14px; margin-top: 8px; font-size: 15px; }
+  .target { background: var(--bg); border: 1px dashed var(--muted); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 15px; }
+  .target ul { margin: 4px 0 0; padding-left: 20px; }
+  .target code { font-family: ui-monospace, Consolas, monospace; }
+  ul.blocks { list-style: none; padding: 0; margin: 0 0 14px; }
+  ul.blocks li { display: flex; align-items: center; gap: 8px; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 6px 6px 6px 14px; margin-bottom: 8px;
+    font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  ul.blocks li code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  ul.blocks li button { flex: none; background: #3b4254; color: #fff; padding: 6px 10px; min-width: 38px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .done h2 { font-size: 24px; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+  input.editline[type=text] { flex: none; display: block; width: 100%; margin: 0 0 14px; font: 15px/1.6 ui-monospace, "SF Mono", Consolas, monospace; padding: 10px 12px;
+    border: 2px dashed #9fb5ff; border-radius: 10px; background: var(--code-bg); color: var(--code-ink); }
+  input.editline[type=text]:focus { outline: none; border-style: solid; }
+  pre.code.split { margin-bottom: 8px; }
+  .target .salida { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Semana 3 · Minijuegos de lógica</p>
+      <h1>Bucles: repetir sin cansarse</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <b id="points">0</b> puntos
+      <small>Reto <span id="current">1</span> de <span id="total">7</span></small>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><div id="progress"></div></div>
+
+  <section class="card intro">
+    <p>Un <strong>bucle</strong> repite un bloque de código varias veces para que tú no tengas que escribirlo una y otra vez. <code>while (condición) { ... }</code> repite mientras la condición sea verdad; <code>for (inicio; condición; paso) { ... }</code> hace lo mismo pero junta en una línea dónde empieza el contador, hasta cuándo sigue y cuánto cambia en cada vuelta. El truco está en seguir la cuenta vuelta a vuelta… y en que el bucle termine alguna vez.</p>
+    <ul class="chips">
+      <li><code>i++</code> suma 1 a i</li>
+      <li><code>i--</code> resta 1 a i</li>
+      <li><code>i = i + 2</code> suma 2</li>
+      <li><code>&lt;=</code> menor o igual</li>
+      <li><code>&gt;=</code> mayor o igual</li>
+      <li>una «vuelta» = una repetición</li>
+    </ul>
+  </section>
+
+  <main id="game"></main>
+
+  <footer><a href="../../">← Todos los minijuegos</a></footer>
+</div>
+
+<script>
+"use strict";
+
+// ---------- Motor: ejecuta código de verdad para saber qué imprime ----------
+const LIMITE_VUELTAS = 10000;
+
+// Mete una llamada a __vuelta() al principio de cada bucle para poder
+// detener un bucle infinito en lugar de bloquear el navegador.
+function protegerBucles(codigo) {
+  let res = "", pos = 0;
+  const re = /\b(for|while)\s*\(/g;
+  let m;
+  while ((m = re.exec(codigo)) !== null) {
+    let i = m.index + m[0].length, prof = 1;
+    while (i < codigo.length && prof > 0) {
+      if (codigo[i] === "(") prof++;
+      else if (codigo[i] === ")") prof--;
+      i++;
+    }
+    let j = i;
+    while (j < codigo.length && /\s/.test(codigo[j])) j++;
+    if (codigo[j] === "{") {
+      res += codigo.slice(pos, j + 1) + " __vuelta();";
+      pos = j + 1;
+    }
+    re.lastIndex = i;
+  }
+  return res + codigo.slice(pos);
+}
+
+function ejecutar(codigo) {
+  const salida = [];
+  let vueltas = 0;
+  const vuelta = () => {
+    if (++vueltas > LIMITE_VUELTAS) {
+      const e = new Error("bucle infinito");
+      e.bucleInfinito = true;
+      throw e;
+    }
+  };
+  try {
+    const fn = new Function("mostrar", "__vuelta", protegerBucles(codigo));
+    fn(v => salida.push(String(v)), vuelta);
+    return { ok: true, salida: salida.join("\n") };
+  } catch (e) {
+    return { ok: false, error: e, salida: salida.join("\n") };
+  }
+}
+function normalizar(t) {
+  return String(t).trim().replace(/^["'«“]+|["'»”]+$/g, "").replace(/[,;:\/]/g, " ").replace(/\s+/g, " ").trim()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function codigoHTML(lineas, marcarHueco, primera, extraClase) {
+  const inicio = primera ? ' style="counter-reset: ln ' + (primera - 1) + '"' : "";
+  return '<pre class="code' + (extraClase ? " " + extraClase : "") + '"' + inicio + '>' + lineas.map(l => {
+    let h = esc(l);
+    if (marcarHueco) h = h.replace("___", '<span class="blank">___</span>');
+    return '<span class="l">' + h + '</span>';
+  }).join("") + '</pre>';
+}
+function mostrarTexto(s) { return s === "" ? "(nada)" : "«" + s.replace(/\n/g, " / ") + "»"; }
+
+// ---------- Retos ----------
+// En los retos con "casos", el programa de la persona se ejecuta de verdad
+// una vez por caso (con la línea "preparar" delante) y se compara lo que muestra.
+const RETOS = [
+  {
+    tipo: "predecir",
+    titulo: "Tres saludos",
+    enunciado: "Sigue el bucle vuelta a vuelta y escribe todo lo que mostraría. Si muestra varias cosas, sepáralas con espacios o comas.",
+    codigo: [
+      "for (let i = 1; i <= 3; i++) {",
+      '  mostrar("Hola " + i);',
+      "}"
+    ],
+    pistas: [
+      "En la primera vuelta, i vale lo que pone en «let i = …». Apunta qué se muestra con ese valor.",
+      "Después de cada vuelta se ejecuta i++, que suma uno a i. Luego se vuelve a comprobar la condición del medio.",
+      "El bucle se para en cuanto i <= 3 deja de ser verdad. Cuenta cuántas vueltas da en total y qué muestra en cada una."
+    ]
+  },
+  {
+    tipo: "completar",
+    titulo: "Cuenta atrás",
+    enunciado: "Queremos una cuenta atrás para un cohete. Escribe el número que va en el hueco.",
+    codigo: [
+      "for (let i = ___; i >= 1; i--) {",
+      "  mostrar(i);",
+      "}",
+      'mostrar("¡Despegue!");'
+    ],
+    entrada: "numero",
+    pregunta: "¿Qué número va en el hueco?",
+    casos: [
+      { preparar: "", debe: "5\n4\n3\n2\n1\n¡Despegue!" }
+    ],
+    pistas: [
+      "El hueco es el valor con el que empieza i, antes de la primera vuelta.",
+      "Aquí i-- resta uno en cada vuelta, así que los números van bajando.",
+      "Fíjate en el primer número que tiene que aparecer en pantalla: ese es el valor de i en la primera vuelta."
+    ]
+  },
+  {
+    tipo: "predecir",
+    titulo: "La paga se acaba",
+    enunciado: "Ahora un bucle while: se repite mientras quede dinero. ¿Qué muestran las dos últimas líneas? Escribe los dos valores en orden.",
+    codigo: [
+      "let dinero = 20;",
+      "let dias = 0;",
+      "while (dinero > 0) {",
+      "  dinero = dinero - 6;",
+      "  dias = dias + 1;",
+      "}",
+      "mostrar(dias);",
+      "mostrar(dinero);"
+    ],
+    pistas: [
+      "Haz una tablita con dos columnas, dinero y dias, y apunta cómo cambian al final de cada vuelta.",
+      "La condición dinero > 0 solo se comprueba al empezar cada vuelta. Dentro de una vuelta se ejecutan las dos líneas enteras.",
+      "El bucle no frena justo en cero: termina la vuelta completa aunque el dinero baje de cero, y entonces la condición falla."
+    ]
+  },
+  {
+    tipo: "completar",
+    titulo: "Saltos de canguro",
+    enunciado: "El canguro avanza siempre la misma distancia en cada salto. Completa el paso del bucle para que muestre exactamente las posiciones de abajo.",
+    codigo: [
+      "for (let posicion = 0; posicion <= 20; posicion = posicion + ___) {",
+      "  mostrar(posicion);",
+      "}"
+    ],
+    entrada: "numero",
+    pregunta: "¿Cuánto suma en cada salto?",
+    casos: [
+      { preparar: "", debe: "0\n5\n10\n15\n20" }
+    ],
+    pistas: [
+      "El hueco dice cuánto cambia posicion después de cada vuelta.",
+      "Mira la diferencia entre dos posiciones seguidas de la lista que queremos.",
+      "Cuidado con el 0: si el paso no hace avanzar a posicion, la condición nunca deja de cumplirse."
+    ]
+  },
+  {
+    tipo: "ordenar",
+    titulo: "Monta la suma",
+    enunciado: "Ordena las líneas con las flechas para que el programa sume todos los números del 1 hasta n y muestre el total UNA sola vez. Luego pulsa «Ejecutar»: lo probaremos con varios valores de n.",
+    bloques: [
+      "  suma = suma + i;",
+      "mostrar(suma);",
+      "for (let i = 1; i <= n; i++) {",
+      "}",
+      "let suma = 0;"
+    ],
+    casos: [
+      { preparar: "let n = 3;", debe: "6" },
+      { preparar: "let n = 5;", debe: "15" },
+      { preparar: "let n = 1;", debe: "1" }
+    ],
+    pistas: [
+      "Antes de sumar nada, la caja suma tiene que existir. ¿Qué línea la crea?",
+      "Solo lo que está entre la línea del for y su llave de cierre se repite en cada vuelta.",
+      "Si mostrar queda dentro del bucle, el total aparece muchas veces. Tiene que ir cuando el bucle ya ha terminado."
+    ]
+  },
+  {
+    tipo: "arreglar",
+    titulo: "Una estrella de más",
+    enunciado: "Este programa debería dibujar tantas estrellas como diga n, pero siempre pone una de más. Pulsa «Ejecutar» para ver el fallo y luego corrige la línea del bucle (puedes escribir en ella).",
+    antes: ['let linea = "";'],
+    editable: "for (let i = 0; i <= n; i++) {",
+    despues: [
+      '  linea = linea + "*";',
+      "}",
+      "mostrar(linea);"
+    ],
+    casos: [
+      { preparar: "let n = 3;", debe: "***" },
+      { preparar: "let n = 5;", debe: "*****" },
+      { preparar: "let n = 1;", debe: "*" }
+    ],
+    pistas: [
+      "Con n = 1, haz las vueltas a mano: ¿qué valores toma i antes de que la condición falle?",
+      "Empezar a contar en 0 y terminar en n, incluyéndolo, da n + 1 vueltas.",
+      "Puedes arreglarlo cambiando dónde empieza i o cambiando el operador de la condición. Basta con tocar una de las dos cosas."
+    ]
+  },
+  {
+    tipo: "predecir",
+    titulo: "La hucha",
+    enunciado: "Bucle y condicional juntos. Las primeras semanas ahorras poco y después más. ¿Qué frase se muestra al final?",
+    codigo: [
+      "let ahorro = 0;",
+      "let semana = 0;",
+      "while (ahorro < 50) {",
+      "  semana = semana + 1;",
+      "  if (semana > 3) {",
+      "    ahorro = ahorro + 20;",
+      "  } else {",
+      "    ahorro = ahorro + 5;",
+      "  }",
+      "}",
+      'mostrar("Semana " + semana + ": " + ahorro + " euros");'
+    ],
+    pistas: [
+      "Haz una tabla con semana y ahorro. En cada vuelta, primero sube semana y después decide el if cuánto se suma.",
+      "Mientras semana no pase de 3 entra en el else; a partir de ahí, en el if.",
+      "El while comprueba ahorro < 50 al principio de cada vuelta: en cuanto el ahorro llega o pasa de esa cifra, se sale y se muestra la frase."
+    ]
+  }
+];
+
+// Calcula las respuestas correctas ejecutando el código real (nada escrito a mano).
+RETOS.forEach(r => {
+  if (r.tipo === "predecir") r.esperado = ejecutar(r.codigo.join("\n")).salida;
+});
+
+// Ejecuta un programa con cada caso y devuelve el primer caso que falla (o null si todos van bien).
+function probarCasos(programa, casos) {
+  for (const c of casos) {
+    const res = ejecutar((c.preparar ? c.preparar + "\n" : "") + programa);
+    if (!res.ok) return { caso: c, res };
+    if (res.salida !== c.debe) return { caso: c, res };
+  }
+  return null;
+}
+function describirError(e) {
+  if (e && e.bucleInfinito) return "¡Bucle infinito! El bucle no termina nunca porque su condición siempre sigue siendo verdad. Lo hemos parado nosotros.";
+  if (e instanceof SyntaxError) return "El programa no se puede ejecutar: las llaves { } o la línea del bucle no están bien escritas.";
+  if (e instanceof ReferenceError) return "El programa da error: se usa una variable antes de crearla o fuera del bloque donde existe.";
+  return "El programa da error.";
+}
+
+// ---------- Estado ----------
+const estado = { indice: 0, puntos: 0, completados: 0, fallos: 0, pistas: 0, orden: [] };
+const $ = s => document.querySelector(s);
+const game = $("#game");
+$("#total").textContent = RETOS.length;
+
+function actualizarMarcador() {
+  $("#points").textContent = estado.puntos;
+  $("#current").textContent = Math.min(estado.indice + 1, RETOS.length);
+  $("#progress").style.width = (estado.completados / RETOS.length * 100) + "%";
+}
+
+function puntosDelReto() {
+  return Math.max(4, 10 - 2 * estado.pistas);
+}
+
+function listaCasos(casos) {
+  if (casos.length === 1 && !casos[0].preparar) {
+    return ' debe mostrar <span class="salida">' + esc(casos[0].debe.replace(/\n/g, " / ")) + '</span>';
+  }
+  return '<ul>' + casos.map(c =>
+    '<li>Si <code>' + esc(c.preparar.replace(/^let\s+/, "").replace(/;$/, "")) + '</code> → debe mostrar <strong>' + esc(c.debe) + '</strong></li>'
+  ).join("") + '</ul>';
+}
+
+function mostrarReto() {
+  const r = RETOS[estado.indice];
+  estado.fallos = 0; estado.pistas = 0;
+  let cuerpo = "";
+  if (r.tipo === "predecir") {
+    cuerpo = codigoHTML(r.codigo) +
+      '<label for="resp">¿Qué muestra el programa?</label>' +
+      '<div class="row"><input id="resp" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe tu respuesta">' +
+      '<button class="primary" id="check">Comprobar</button></div>';
+  } else if (r.tipo === "completar") {
+    cuerpo = codigoHTML(r.codigo, true) +
+      '<div class="target">Al ejecutarlo,' + listaCasos(r.casos) + '</div>' +
+      '<label for="resp">' + esc(r.pregunta) + '</label>' +
+      '<div class="row"><input id="resp" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Un número">' +
+      '<button class="primary" id="check">Ejecutar</button></div>';
+  } else if (r.tipo === "ordenar") {
+    estado.orden = r.bloques.slice();
+    cuerpo = '<div class="target">Lo probaremos así:' + listaCasos(r.casos) + '</div>' +
+      '<ul class="blocks" id="blocks"></ul>' +
+      '<button class="primary" id="check">Ejecutar</button>';
+  } else if (r.tipo === "arreglar") {
+    cuerpo = '<div class="target">Lo probaremos así:' + listaCasos(r.casos) + '</div>' +
+      codigoHTML(r.antes, false, 1, "split") +
+      '<label for="resp">Línea ' + (r.antes.length + 1) + ' (puedes editarla):</label>' +
+      '<input id="resp" class="editline" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(r.editable) + '">' +
+      codigoHTML(r.despues, false, r.antes.length + 2) +
+      '<button class="primary" id="check">Ejecutar</button>';
+  }
+  game.innerHTML =
+    '<section class="card">' +
+      '<h2>' + esc(r.titulo) + '</h2>' +
+      '<p class="task">' + esc(r.enunciado) + '</p>' +
+      cuerpo +
+      '<div class="feedback" id="fb" role="status"></div>' +
+      '<div class="hints" id="hints"></div>' +
+      '<div class="actions"><button class="ghost" id="hintBtn">Pedir pista</button></div>' +
+    '</section>';
+  if (r.tipo === "ordenar") pintarBloques();
+  $("#check").addEventListener("click", comprobar);
+  $("#hintBtn").addEventListener("click", () => darPista(false));
+  const input = $("#resp");
+  if (input) {
+    input.addEventListener("keydown", e => { if (e.key === "Enter") comprobar(); });
+    if (r.tipo !== "arreglar") input.focus();
+  }
+  actualizarMarcador();
+}
+
+function pintarBloques() {
+  const ul = $("#blocks");
+  ul.innerHTML = estado.orden.map((b, i) =>
+    '<li><code>' + esc(b) + '</code>' +
+    '<button data-i="' + i + '" data-d="-1" aria-label="Subir línea" ' + (i === 0 ? "disabled" : "") + '>↑</button>' +
+    '<button data-i="' + i + '" data-d="1" aria-label="Bajar línea" ' + (i === estado.orden.length - 1 ? "disabled" : "") + '>↓</button></li>'
+  ).join("");
+  ul.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    const i = +btn.dataset.i, j = i + (+btn.dataset.d);
+    [estado.orden[i], estado.orden[j]] = [estado.orden[j], estado.orden[i]];
+    pintarBloques();
+  }));
+}
+
+function darPista(automatica) {
+  const r = RETOS[estado.indice];
+  if (estado.pistas >= r.pistas.length) {
+    if (!automatica) mensaje("bad", "Ya tienes todas las pistas. Coge papel y sigue el bucle vuelta a vuelta: ¡estás cerca!");
+    return;
+  }
+  const div = document.createElement("div");
+  div.className = "hint";
+  div.textContent = "Pista " + (estado.pistas + 1) + ": " + r.pistas[estado.pistas];
+  $("#hints").appendChild(div);
+  estado.pistas++;
+  if (estado.pistas >= r.pistas.length) $("#hintBtn").disabled = true;
+}
+
+function mensaje(clase, texto) {
+  const fb = $("#fb");
+  fb.className = "feedback " + clase;
+  fb.textContent = texto;
+}
+
+function explicarFalloCaso(fallo) {
+  if (!fallo.res.ok) return describirError(fallo.res.error);
+  if (!fallo.caso.preparar) return "Tu programa muestra " + mostrarTexto(fallo.res.salida) + ", y no es lo que buscamos.";
+  const cuando = fallo.caso.preparar.replace(/^let\s+/, "").replace(/;$/, "");
+  return "Con " + cuando + " tu programa muestra " + mostrarTexto(fallo.res.salida) + ", pero debería mostrar «" + fallo.caso.debe.replace(/\n/g, " / ") + "».";
+}
+
+function comprobar() {
+  const r = RETOS[estado.indice];
+  let correcto = false, explicacionFallo = "";
+
+  if (r.tipo === "predecir") {
+    const valor = $("#resp").value;
+    if (!valor.trim()) { mensaje("bad", "Escribe primero tu respuesta."); return; }
+    correcto = normalizar(valor) === normalizar(r.esperado);
+    explicacionFallo = "No es eso todavía.";
+  } else if (r.tipo === "completar") {
+    const valor = $("#resp").value.trim();
+    if (!/^-?\d+$/.test(valor)) { mensaje("bad", "En el hueco tiene que ir un número entero, por ejemplo 7."); return; }
+    const fallo = probarCasos(r.codigo.join("\n").replace("___", valor), r.casos);
+    correcto = fallo === null;
+    if (!correcto) explicacionFallo = explicarFalloCaso(fallo);
+  } else if (r.tipo === "ordenar") {
+    const fallo = probarCasos(estado.orden.join("\n"), r.casos);
+    correcto = fallo === null;
+    if (!correcto) explicacionFallo = explicarFalloCaso(fallo);
+  } else if (r.tipo === "arreglar") {
+    const linea = $("#resp").value;
+    const fallo = probarCasos(r.antes.concat([linea], r.despues).join("\n"), r.casos);
+    correcto = fallo === null;
+    if (!correcto) explicacionFallo = explicarFalloCaso(fallo);
+  }
+
+  if (correcto) {
+    const ganados = puntosDelReto();
+    estado.puntos += ganados;
+    estado.completados++;
+    mensaje("ok", "¡Correcto! +" + ganados + " puntos. " + (estado.indice + 1 < RETOS.length ? "Vamos con el siguiente." : ""));
+    $("#check").disabled = true;
+    $("#hintBtn").disabled = true;
+    const input = $("#resp");
+    if (input) input.readOnly = true;
+    const blocks = $("#blocks");
+    if (blocks) blocks.querySelectorAll("button").forEach(b => b.disabled = true);
+    const sig = document.createElement("button");
+    sig.className = "primary"; sig.id = "next";
+    sig.textContent = estado.indice + 1 < RETOS.length ? "Siguiente reto →" : "Ver resultado";
+    sig.addEventListener("click", siguiente);
+    document.querySelector(".actions").appendChild(sig);
+    sig.focus();
+    actualizarMarcador();
+  } else {
+    estado.fallos++;
+    mensaje("bad", explicacionFallo + " Inténtalo otra vez: te dejo una pista.");
+    darPista(true);
+  }
+}
+
+function siguiente() {
+  estado.indice++;
+  if (estado.indice < RETOS.length) { mostrarReto(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  actualizarMarcador();
+  const max = RETOS.length * 10;
+  game.innerHTML =
+    '<section class="card done">' +
+      '<h2>¡Semana 3 completada! 🎉</h2>' +
+      '<p>Has conseguido <strong>' + estado.puntos + ' de ' + max + '</strong> puntos posibles.</p>' +
+      '<p>Ya sabes leer y montar bucles <code>for</code> y <code>while</code>, seguir la cuenta vuelta a vuelta, evitar el bucle infinito y cazar la típica vuelta de más. La próxima semana: las <strong>funciones</strong> (ponerle nombre a un trozo de código para reutilizarlo).</p>' +
+      '<div class="actions"><button class="primary" id="again">Jugar otra vez</button></div>' +
+    '</section>';
+  $("#again").addEventListener("click", () => {
+    Object.assign(estado, { indice: 0, puntos: 0, completados: 0 });
+    mostrarReto();
+  });
+}
+
+mostrarReto();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Un minijuego nuevo cada jueves para aprender lógica de programación desde cero
 |---|---|---|
 | 1 | Variables | [semanas/01-variables](semanas/01-variables/) |
 | 2 | Condicionales | [semanas/02-condicionales](semanas/02-condicionales/) |
+| 3 | Bucles | [semanas/03-bucles](semanas/03-bucles/) |
 
 Plan: variables → condicionales → bucles → funciones → listas → recursión → ordenar y buscar.
 El archivo `registro.json` guarda qué conceptos se han cubierto ya.
