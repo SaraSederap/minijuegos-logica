@@ -56,6 +56,22 @@
         "error de una vuelta de mas",
         "bucle con condicional dentro"
       ]
+    },
+    {
+      "semana": 4,
+      "concepto": "funciones",
+      "carpeta": "semanas/04-funciones/",
+      "titulo": "Funciones: recetas con nombre",
+      "fecha": "2026-12-03",
+      "subtemas": [
+        "definir no es ejecutar",
+        "parametros y argumentos",
+        "return",
+        "llamadas anidadas",
+        "olvidar el return",
+        "return dentro de un if",
+        "funcion llamada dentro de un bucle"
+      ]
     }
   ]
 }
