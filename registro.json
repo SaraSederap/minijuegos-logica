@@ -72,6 +72,23 @@
         "return dentro de un if",
         "funcion llamada dentro de un bucle"
       ]
+    },
+    {
+      "semana": 5,
+      "concepto": "arrays/listas",
+      "carpeta": "semanas/05-listas/",
+      "titulo": "Listas: muchas cajas en fila",
+      "fecha": "2026-12-10",
+      "subtemas": [
+        "indices desde 0",
+        "length",
+        "modificar elementos y push",
+        "ultimo elemento con length - 1",
+        "recorrer una lista con for",
+        "error de una vuelta de mas (undefined)",
+        "buscar el mayor",
+        "funcion que construye una lista nueva"
+      ]
     }
   ]
 }
